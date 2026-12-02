@@ -253,3 +253,7 @@ Version 1.10.0 (2026-07-08)
 Version 1.11.1 (2026-11-27)
 
 - [Major feature] updated from pygame to pygame-ce for better compatibility with Python 3.14 and future versions
+
+Version 1.11.2 (2026-12-02)
+
+- [Minor feature] added BPMNEventBasedGateway prototype

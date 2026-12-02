@@ -1,11 +1,85 @@
 import unittest
+import math
 from simpn.simulator import DecProblem, SimProblem, SimToken, SimVarQueue
 from simpn.reporters import Reporter, OutputReporter
 import simpn.prototypes as prototype
 from random import randint
+from unittest.mock import patch
 
 
 class TestBasics(unittest.TestCase):
+
+    def test_event_based_gateway_routes_and_validates_like_exclusive_split(self):
+        problem = SimProblem()
+        incoming = problem.add_var("incoming")
+        first = problem.add_var("first")
+        second = problem.add_var("second")
+        gateway = prototype.BPMNEventBasedGateway(
+            problem, [incoming], [first, second], "choice",
+            lambda case: [SimToken(case), None] if case == "first" else [None, SimToken(case)],
+        )
+        incoming.put("first")
+        incoming.put("second")
+        problem.simulate(1)
+
+        self.assertEqual(list(first.marking), [SimToken("first")])
+        self.assertEqual(list(second.marking), [SimToken("second")])
+        self.assertEqual(gateway.get_description()[0][0], "choice: BPMNEventBasedGateway")
+
+        with self.assertRaises(TypeError):
+            prototype.BPMNEventBasedGateway(problem, [incoming], [first], "invalid", lambda c: [SimToken(c)])
+        invalid_gateway = prototype.BPMNEventBasedGateway(
+            problem, [incoming], [first, second], "invalid",
+            lambda c: [SimToken(c), SimToken(c)],
+        )
+        with self.assertRaisesRegex(TypeError, "exactly one SimToken"):
+            invalid_gateway.events[0].behavior("case")
+
+    @unittest.skipUnless(prototype.VISUALIZATION_AVAILABLE, "visualization dependencies unavailable")
+    def test_event_based_gateway_marker_scales(self):
+        import pygame
+
+        pygame.font.init()
+        problem = SimProblem()
+        incoming = problem.add_var("incoming")
+        outgoing = [problem.add_var("first"), problem.add_var("second")]
+        gateway = prototype.BPMNEventBasedGateway(
+            problem, [incoming], outgoing, "choice", lambda c: [SimToken(c), None]
+        )
+        surface = pygame.Surface((300, 300))
+        radii = []
+        for size in (50, 100):
+            node = gateway.get_visualisation()
+            node.set_pos((150, 150))
+            node._width = node._height = size
+            node._half_width = node._half_height = size / 2
+            with patch.object(pygame.draw, "ellipse", wraps=pygame.draw.ellipse) as rings, \
+                 patch.object(pygame.draw, "polygon", wraps=pygame.draw.polygon) as polygons, \
+                 patch.object(pygame.draw, "line", wraps=pygame.draw.line) as lines:
+                node.draw(surface)
+            self.assertEqual(rings.call_count, 2)
+            self.assertEqual(polygons.call_count, 3)  # diamond fill, outline, and pentagon
+            self.assertEqual(lines.call_count, 0)
+            for call in rings.call_args_list:
+                rect = pygame.Rect(call.args[2])
+                self.assertEqual(rect.center, (150, 150))
+                self.assertEqual(call.args[3], prototype.vis.LINE_WIDTH)
+            self.assertEqual(polygons.call_args_list[2].args[3], prototype.vis.LINE_WIDTH)
+            points = polygons.call_args_list[2].args[2]
+            self.assertEqual(len(points), 5)
+            inner_radius = rings.call_args_list[1].args[2][2] // 2
+            for x, y in points:
+                self.assertLess(math.hypot(x - 150, y - 150), inner_radius)
+            radii.append(rings.call_args_list[0].args[2][2] // 2)
+
+            marker = pygame.Surface((300, 300))
+            marker.fill(prototype.vis.TUE_LIGHTBLUE)
+            node.draw_marker(marker, 150 - size // 2, 150 - size // 2)
+            xs, ys = zip(*[(x, y) for x in range(150 - size, 150 + size)
+                           for y in range(150 - size, 150 + size)
+                           if marker.get_at((x, y))[:3] == prototype.vis.TUE_BLUE])
+            self.assertEqual((min(xs) + max(xs), min(ys) + max(ys)), (300, 300))
+        self.assertAlmostEqual(radii[1] / radii[0], 2, delta=0.1)
 
     def test_add_svar(self):
         test_problem = SimProblem()

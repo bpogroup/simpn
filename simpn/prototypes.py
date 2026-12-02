@@ -827,9 +827,7 @@ class BPMNExclusiveSplitGateway(Prototype):
                 pygame.draw.polygon(screen, vis.TUE_BLUE, [(x_pos, y_pos + self._half_height), (x_pos + self._half_width, y_pos), (x_pos + self._width, y_pos + self._half_height), (x_pos + self._half_width, y_pos + self._height)], vis.LINE_WIDTH)
                 font = pygame.font.SysFont('Calibri', vis.TEXT_SIZE)
 
-                # # draw a big X inside the diamond
-                pygame.draw.line(screen, vis.TUE_BLUE, (x_pos + 0.35*self._width, y_pos + 0.3*self._height), (x_pos + 0.65*self._width, y_pos + 0.7*self._height), 4*vis.LINE_WIDTH)
-                pygame.draw.line(screen, vis.TUE_BLUE, (x_pos + 0.35*self._width, y_pos + 0.7*self._height), (x_pos + 0.65*self._width, y_pos + 0.3*self._height), 4*vis.LINE_WIDTH)
+                self.draw_marker(screen, x_pos, y_pos)
 
                 # draw label
                 label = font.render(self._model_node.get_id(), True, vis.TUE_BLUE)
@@ -837,8 +835,45 @@ class BPMNExclusiveSplitGateway(Prototype):
                 text_y_pos = self._pos[1] + self._half_height + vis.LINE_WIDTH
                 screen.blit(label, (text_x_pos, text_y_pos))
 
+            def draw_marker(self, screen, x_pos, y_pos):
+                pygame.draw.line(screen, vis.TUE_BLUE, (x_pos + 0.35*self._width, y_pos + 0.3*self._height), (x_pos + 0.65*self._width, y_pos + 0.7*self._height), 4*vis.LINE_WIDTH)
+                pygame.draw.line(screen, vis.TUE_BLUE, (x_pos + 0.35*self._width, y_pos + 0.7*self._height), (x_pos + 0.65*self._width, y_pos + 0.3*self._height), 4*vis.LINE_WIDTH)
+
         def get_visualisation(self):
             return self.BPMNExclusiveSplitGatewayViz(self)
+
+
+class BPMNEventBasedGateway(BPMNExclusiveSplitGateway):
+    """
+    An exclusive split with an event-based gateway visualisation.
+
+    The arguments, validation, and behavior function are the same as for
+    :class:`BPMNExclusiveSplitGateway`. The behavior chooses the outgoing flow;
+    this prototype does not implement a race between subsequent events.
+    """
+
+    def get_description(self):
+        return [(self.get_id() + ": BPMNEventBasedGateway", Describable.Style.HEADING)]
+
+    if VISUALIZATION_AVAILABLE:
+        class BPMNEventBasedGatewayViz(BPMNExclusiveSplitGateway.BPMNExclusiveSplitGatewayViz):
+            def draw_marker(self, screen, x_pos, y_pos):
+                center = (x_pos + self._width / 2, y_pos + self._height / 2)
+                size = min(self._width, self._height)
+                for radius in (0.30, 0.24):
+                    radius = round(size * radius)
+                    rect = (round(center[0]) - radius, round(center[1]) - radius,
+                            2 * radius + 1, 2 * radius + 1)
+                    pygame.draw.ellipse(screen, vis.TUE_BLUE, rect, vis.LINE_WIDTH)
+                points = [
+                    (round(center[0] + size * 0.17 * math.cos(-math.pi / 2 + i * 2 * math.pi / 5)),
+                     round(center[1] + size * 0.17 * math.sin(-math.pi / 2 + i * 2 * math.pi / 5)))
+                    for i in range(5)
+                ]
+                pygame.draw.polygon(screen, vis.TUE_BLUE, points, vis.LINE_WIDTH)
+
+        def get_visualisation(self):
+            return self.BPMNEventBasedGatewayViz(self)
 
 
 class BPMNExclusiveJoinGateway(Prototype):
