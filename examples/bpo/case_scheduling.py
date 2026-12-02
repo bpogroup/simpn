@@ -52,8 +52,8 @@ def arrival_time():
 
 def arrival_behavior(id):
   patient_data.update_data(id, has_appointment=False, appointment_time=0)
-  return SimToken(id)
-
+  return [SimToken(id)]
+  
 prototype.BPMNStartEvent(hospital, [], [waiting_for_appointment], "arrives", arrival_time, arrival_behavior)
 
 # Define the intermediate event: time for appointment

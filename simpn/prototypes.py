@@ -469,11 +469,11 @@ class BPMNStartEvent(Prototype):
             if not callable(behavior):
                 raise TypeError("Start event " + name + ": the behavior must be a function. (Maybe you made it a function call, exclude the brackets.)")
             if len(inspect.signature(behavior).parameters) > 1:
-                raise TypeError("Start event " + name + ": the behavior function must take either a single parameter, the identity or none.")
+                raise TypeError("Start event " + name + ": the behavior function must take either a single parameter (the identity) or none.")
             elif len(inspect.signature(behavior).parameters) == 0:
                 result = model.add_event([invar], [invar, outgoing[0]], lambda a: [SimToken(name + str(int(a[len(name):]) + 1), delay=interarrival_time_f()), SimToken((a, behavior()[0].value))], name=name + "<start_event>")
             elif len(inspect.signature(behavior).parameters) == 1:
-                result = model.add_event([invar], [invar, outgoing[0]], lambda a: [SimToken(name + str(int(a[len(name):]) + 1), delay=interarrival_time_f()), behavior(a)], name=name + "<start_event>")
+                result = model.add_event([invar], [invar, outgoing[0]], lambda a: [SimToken(name + str(int(a[len(name):]) + 1), delay=interarrival_time_f()), behavior(a)[0]], name=name + "<start_event>")
             self.add_event(result)
         invar.put(name + "0")
 
