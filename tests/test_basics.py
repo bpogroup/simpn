@@ -9,6 +9,32 @@ from unittest.mock import patch
 
 class TestBasics(unittest.TestCase):
 
+    def test_bpmn_start_event_accepts_single_token_or_single_token_list(self):
+        for behavior, result_kind in (
+            (lambda case: SimToken((case, "direct")), "direct"),
+            (lambda case: [SimToken((case, "list"))], "list"),
+        ):
+            problem = SimProblem()
+            outgoing = problem.add_var("outgoing")
+            start = prototype.BPMNStartEvent(
+                problem, [], [outgoing], "start", 1, behavior=behavior
+            )
+
+            generated = start.events[0].behavior("start0")
+
+            self.assertIsInstance(generated[1], SimToken)
+            self.assertEqual(generated[1].value, ("start0", result_kind))
+
+    def test_bpmn_start_event_rejects_invalid_behavior_result(self):
+        problem = SimProblem()
+        outgoing = problem.add_var("outgoing")
+        start = prototype.BPMNStartEvent(
+            problem, [], [outgoing], "start", 1, behavior=lambda case: []
+        )
+
+        with self.assertRaisesRegex(TypeError, "exactly one SimToken"):
+            start.events[0].behavior("start0")
+
     def test_event_based_gateway_routes_and_validates_like_exclusive_split(self):
         problem = SimProblem()
         incoming = problem.add_var("incoming")

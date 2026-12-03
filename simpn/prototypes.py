@@ -473,7 +473,33 @@ class BPMNStartEvent(Prototype):
             elif len(inspect.signature(behavior).parameters) == 0:
                 result = model.add_event([invar], [invar, outgoing[0]], lambda a: [SimToken(name + str(int(a[len(name):]) + 1), delay=interarrival_time_f()), SimToken((a, behavior()[0].value))], name=name + "<start_event>")
             elif len(inspect.signature(behavior).parameters) == 1:
-                result = model.add_event([invar], [invar, outgoing[0]], lambda a: [SimToken(name + str(int(a[len(name):]) + 1), delay=interarrival_time_f()), behavior(a)[0]], name=name + "<start_event>")
+                def get_behavior_token(a):
+                    behavior_result = behavior(a)
+                    if isinstance(behavior_result, SimToken):
+                        return behavior_result
+                    if (
+                        isinstance(behavior_result, list)
+                        and len(behavior_result) == 1
+                        and isinstance(behavior_result[0], SimToken)
+                    ):
+                        return behavior_result[0]
+                    raise TypeError(
+                        "Start event " + name + ": the behavior function must return a SimToken "
+                        "or a list containing exactly one SimToken."
+                    )
+
+                result = model.add_event(
+                    [invar],
+                    [invar, outgoing[0]],
+                    lambda a: [
+                        SimToken(
+                            name + str(int(a[len(name):]) + 1),
+                            delay=interarrival_time_f(),
+                        ),
+                        get_behavior_token(a),
+                    ],
+                    name=name + "<start_event>",
+                )
             self.add_event(result)
         invar.put(name + "0")
 
