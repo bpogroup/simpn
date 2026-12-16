@@ -274,19 +274,13 @@ class DataStore(SimVar):
         if len(self._dict_of_types) == 0:
             return
 
-        expected_keys = set(self._dict_of_types.keys())
-        actual_keys = set(dict_values.keys())
-        missing_keys = expected_keys - actual_keys
-        extra_keys = actual_keys - expected_keys
+        extra_keys = set(dict_values) - set(self._dict_of_types)
 
-        if len(missing_keys) > 0:
-            raise TypeError("DataStore " + self.get_id() + ": row " + str(id) + " is missing named values " + str(sorted(list(missing_keys))) + ".")
         if len(extra_keys) > 0:
             raise TypeError("DataStore " + self.get_id() + ": row " + str(id) + " has unexpected named values " + str(sorted(list(extra_keys))) + ".")
 
-        for name in self._dict_of_types:
+        for name, value in dict_values.items():
             expected_type = self._dict_of_types[name]
-            value = dict_values[name]
             if not self._matches_expected_type(value, expected_type):
                 raise TypeError("DataStore " + self.get_id() + ": row " + str(id) + " named value '" + str(name) + "' has type " + str(type(value).__name__) + ", expected " + str(self._type_name(expected_type)) + ".")
 
@@ -323,8 +317,11 @@ class DataStore(SimVar):
         The token value is validated as-is.
 
         Partial named updates:
-        - Supported only for the raw-values mode and only for existing rows. Missing named fields are filled from the current stored row before validation.
-        - Not applied for single ``SimTokenValue`` input.
+        - Named schema fields may be omitted and remain absent. A missing field
+          returns ``None`` via string-key lookup, but attribute access raises
+          ``AttributeError``.
+        - For existing rows, raw named-only updates preserve the current named
+          values. This merge is not applied for single ``SimTokenValue`` input.
 
         :param id: row identifier.
         :param values: positional row values, or a single ``SimTokenValue``.

@@ -50,12 +50,20 @@ class TestDataStore(unittest.TestCase):
         self.assertEqual(store.read_data("arrives0")["has_appointment"], False)
         self.assertEqual(store.read_data("arrives0")["appointment_time"], 3)
 
-    def test_update_data_partial_named_update_fails_for_new_row(self):
+    def test_update_data_allows_missing_named_fields_for_new_row(self):
         test_problem = SimProblem()
         store = prototype.DataStore(test_problem, "patients", has_appointment=bool, appointment_time=float)
 
-        with self.assertRaises(TypeError):
-            store.update_data("arrives0", appointment_time=3)
+        store.update_data("arrives0", appointment_time=3)
+        row = store.read_data("arrives0")
+        self.assertEqual(row.named_values(), {"appointment_time": 3})
+        self.assertIsNone(row["has_appointment"])
+        with self.assertRaises(AttributeError):
+            _ = row.has_appointment
+
+        store.update_data("arrives0", has_appointment=False)
+        self.assertEqual(store.read_data("arrives0").named_values(),
+                         {"has_appointment": False, "appointment_time": 3})
 
     def test_update_data_with_simtokenvalue_checks_types(self):
         test_problem = SimProblem()
@@ -76,9 +84,30 @@ class TestDataStore(unittest.TestCase):
         with self.assertRaises(TypeError):
             store.update_data("row1", SimTokenValue("row1", 5, "alice", status=3))
 
-    def test_update_data_with_simtokenvalue_does_not_allow_partial_named(self):
+    def test_update_data_with_simtokenvalue_replaces_row_with_partial_named(self):
         test_problem = SimProblem()
         store = prototype.DataStore(test_problem, "patients", has_appointment=bool, appointment_time=float)
 
-        with self.assertRaises(TypeError):
-            store.update_data("arrives0", SimTokenValue("arrives0", appointment_time=3))
+        store.update_data("arrives0", has_appointment=False, appointment_time=1)
+        store.update_data("arrives0", SimTokenValue("arrives0", appointment_time=3))
+
+        self.assertEqual(store.read_data("arrives0").named_values(), {"appointment_time": 3})
+
+    def test_partial_named_updates_still_validate_supplied_fields(self):
+        test_problem = SimProblem()
+        store = prototype.DataStore(test_problem, "patients", has_appointment=bool, appointment_time=float)
+
+        for value in ({"appointment_time": "later"}, {"appointment_time": None}, {"unexpected": 3}):
+            with self.subTest(value=value, mode="raw"), self.assertRaises(TypeError):
+                store.update_data("arrives0", **value)
+            with self.subTest(value=value, mode="token"), self.assertRaises(TypeError):
+                store.update_data("arrives0", SimTokenValue("arrives0", **value))
+
+    def test_missing_named_fields_with_positional_schema(self):
+        test_problem = SimProblem()
+        store = prototype.DataStore(test_problem, "items", None, int, status=str)
+
+        store.update_data("row1", 5)
+
+        self.assertEqual(store.read_data("row1").positional_values(), [5])
+        self.assertEqual(store.read_data("row1").named_values(), {})

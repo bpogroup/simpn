@@ -27,7 +27,7 @@ wait_end = BPMNFlow(model, "wait end")
 def generate_patient(id):
     complaints = ["stomach ache", "fever"]
     complaint = choice(complaints)
-    patient_data.update_data(id, complaint=complaint, diagnosis="")
+    patient_data.update_data(id, complaint=complaint)
     return [SimToken(id)]
 
 def diagnose_patient(id, doctor_id):
