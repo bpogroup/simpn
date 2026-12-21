@@ -242,7 +242,7 @@ Version 1.9.8 (2026-03-02)
 - [Bugfix] simpn now installs on Python 3.14, but warns that visualization capabilities are not available.
 
 Version 1.10.0 (2026-07-08)
---------------------------
+---------------------------
 
 - [Minor feature] we can now reference dictionary fields <name> in the value of a token <t> using <t>.<name>.
 - [Minor feature] regular events can now also have access to the global state.
@@ -251,10 +251,17 @@ Version 1.10.0 (2026-07-08)
 - [Bugfix] layout files had a bug where int of a float number was taken
 
 Version 1.11.1 (2026-11-27)
+---------------------------
 
 - [Major feature] updated from pygame to pygame-ce for better compatibility with Python 3.14 and future versions
 
 Version 1.11.2 (2026-12-16)
+---------------------------
 
 - [Minor feature] added BPMNEventBasedGateway prototype
 - [Minor feature] DataStore update now accepts empty named values
+
+Version 1.11.3 ()
+---------------------------
+
+- [Minor feature] added possibility to access state in a BPMNExclusiveSplitGateway
