@@ -801,9 +801,10 @@ class BPMNExclusiveSplitGateway(Prototype):
     :param outgoing: a list with at least two SimVar: a case SimVar.
     :param label: the label on the gateway.
     :param behavior: specifies the choice behavior of the gateway.
+    :param state_access: a boolean indicating whether the gateway has access to the state of the model.
     """
 
-    def __init__(self, model, incoming, outgoing, label, behavior):
+    def __init__(self, model, incoming, outgoing, label, behavior, state_access=False):
         super().__init__(model, incoming, outgoing, label)
 
         if len(incoming) != 1:
@@ -829,7 +830,7 @@ class BPMNExclusiveSplitGateway(Prototype):
             if count_tokens != 1:
                 raise TypeError("Gateway " + label + ": the behavior function must return a list of SimToken with exactly one SimToken. However, " + str(count_tokens) + " SimTokens were returned.")
             return result
-        result = model.add_event(incoming, outgoing, behavior_encapsulation, name=label + "<xor_split>")
+        result = model.add_event(incoming, outgoing, behavior_encapsulation, name=label + "<xor_split>",state_access=state_access)
         self.add_event(result)
 
         model.add_prototype(self)
