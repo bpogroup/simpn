@@ -813,12 +813,12 @@ class BPMNExclusiveSplitGateway(Prototype):
             raise TypeError("Gateway " + label + ": must have at least two output parameter for cases.")
         if not callable(behavior):
             raise TypeError("Gateway " + label + ": the behavior must be a function. (Maybe you made it a function call, exclude the brackets.)")
-        if len(inspect.signature(behavior).parameters) != 1:
+        if not state_access and len(inspect.signature(behavior).parameters) != 1:
             raise TypeError("Gateway " + label + ": the behavior function must have at exactly one input parameter for cases.")
+        if state_access and len(inspect.signature(behavior).parameters) != 2:
+            raise TypeError("Gateway " + label + ": the behavior function must have at exactly two input parameters: one for cases and one for state.")
 
-        def behavior_encapsulation(c):
-            # encapsulates the behavior to check if the behavior function returns a list of SimToken with the same length as the number of outgoing flows.
-            result = behavior(c)
+        def check_result(result):
             if len(result) != len(outgoing):
                 raise TypeError("Gateway " + label + ": the behavior function must return a list of SimToken with the same length as the number of outgoing flows.")
             count_tokens = 0
@@ -830,7 +830,11 @@ class BPMNExclusiveSplitGateway(Prototype):
             if count_tokens != 1:
                 raise TypeError("Gateway " + label + ": the behavior function must return a list of SimToken with exactly one SimToken. However, " + str(count_tokens) + " SimTokens were returned.")
             return result
-        result = model.add_event(incoming, outgoing, behavior_encapsulation, name=label + "<xor_split>",state_access=state_access)
+        if state_access:
+            behavior_encapsulation = lambda state, c: check_result(behavior(state, c))
+        else:
+            behavior_encapsulation = lambda c: check_result(behavior(c))
+        result = model.add_event(incoming, outgoing, behavior_encapsulation, name=label + "<xor_split>", state_access=state_access)
         self.add_event(result)
 
         model.add_prototype(self)
