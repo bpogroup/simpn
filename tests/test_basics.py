@@ -26,14 +26,84 @@ class TestBasics(unittest.TestCase):
             self.assertEqual(generated[1].value, ("start0", result_kind))
 
     def test_bpmn_start_event_rejects_invalid_behavior_result(self):
+        for result in ([], [SimToken("a"), SimToken("b")], [None], "invalid"):
+            for takes_id in (False, True):
+                with self.subTest(result=result, takes_id=takes_id):
+                    problem = SimProblem()
+                    outgoing = problem.add_var("outgoing")
+                    behavior = (lambda case: result) if takes_id else (lambda: result)
+                    start = prototype.BPMNStartEvent(
+                        problem, [], [outgoing], "start", 1, behavior=behavior
+                    )
+
+                    with self.assertRaisesRegex(TypeError, "exactly one SimToken"):
+                        start.events[0].behavior("start0")
+
+    def test_bpmn_start_event_zero_argument_behavior_wraps_case_data(self):
+        for behavior in (lambda: SimToken("data"), lambda: [SimToken("data")]):
+            problem = SimProblem()
+            outgoing = problem.add_var("outgoing")
+            prototype.BPMNStartEvent(problem, [], [outgoing], "start", 2, behavior=behavior)
+
+            problem.step()
+            problem.step()
+
+            self.assertEqual(list(outgoing.marking), [
+                SimToken(("start0", "data")), SimToken(("start1", "data"), time=2)
+            ])
+
+    def test_bpmn_start_event_routes_multiple_tokens(self):
+        for takes_id in (False, True):
+            with self.subTest(takes_id=takes_id):
+                problem = SimProblem()
+                case = problem.add_var("case")
+                extra = problem.add_var("extra")
+                behavior = (
+                    (lambda case_id: [SimToken(case_id), SimToken(case_id, delay=3)])
+                    if takes_id else
+                    (lambda: [SimToken("data"), SimToken("extra", delay=3)])
+                )
+                prototype.BPMNStartEvent(problem, [], [case, extra], "start", 5, behavior=behavior)
+
+                problem.step()
+
+                self.assertEqual(list(case.marking), [
+                    SimToken("start0" if takes_id else ("start0", "data"))
+                ])
+                self.assertEqual(list(extra.marking), [
+                    SimToken("start0" if takes_id else "extra", time=3)
+                ])
+
+    def test_bpmn_start_event_samples_interarrival_before_behavior(self):
+        calls = []
         problem = SimProblem()
         outgoing = problem.add_var("outgoing")
-        start = prototype.BPMNStartEvent(
-            problem, [], [outgoing], "start", 1, behavior=lambda case: []
-        )
 
-        with self.assertRaisesRegex(TypeError, "exactly one SimToken"):
-            start.events[0].behavior("start0")
+        def interarrival():
+            calls.append("interarrival")
+            return 1
+
+        def behavior(case):
+            calls.append(case)
+            return SimToken(case)
+
+        prototype.BPMNStartEvent(problem, [], [outgoing], "start", interarrival, behavior)
+        problem.step()
+        self.assertEqual(calls, ["interarrival", "start0"])
+
+    def test_bpmn_start_event_requires_a_token_for_each_outgoing(self):
+        problem = SimProblem()
+        outgoing = [problem.add_var("case"), problem.add_var("extra")]
+        with self.assertRaisesRegex(TypeError, "multiple outgoing variables require a behavior"):
+            prototype.BPMNStartEvent(problem, [], outgoing, "no_behavior", 1)
+
+        for result in (SimToken("case"), [SimToken("case")], [SimToken("case"), None]):
+            start = prototype.BPMNStartEvent(
+                problem, [], outgoing, "start" + str(len(problem.prototypes)), 1,
+                behavior=lambda case: result,
+            )
+            with self.assertRaisesRegex(TypeError, "exactly one SimToken"):
+                start.events[0].behavior(start.get_id() + "0")
 
     def test_event_based_gateway_routes_and_validates_like_exclusive_split(self):
         problem = SimProblem()

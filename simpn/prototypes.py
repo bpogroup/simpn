@@ -432,24 +432,31 @@ class BPMNStartEvent(Prototype):
     """
     Generates a composition of SimVar and SimEvent that represents a BPMN start event.
     Adds it to the specified model. The start event generates new cases with the specified interarrival_time.
-    Cases are places on the outgoing SimVar. The cases will be a tuple (unique_number, case_data).
-    Case_data will be generated according to the specified behavior, or unspecified if behavior==None.
+    Cases are placed on the first outgoing SimVar. Without a behavior, the case value is
+    a tuple containing its identifier. A zero-argument behavior produces case data;
+    its first token's value is wrapped in a tuple with the identifier. A one-argument
+    behavior receives the identifier and produces the complete case token.
+    Additional tokens are placed on the remaining outgoing variables unchanged.
 
     :param model: the SimProblem to which the start event composition must be added.
     :param incoming: parameter is only here for consistency, must be [].
-    :param outgoing: a list with a single SimVar in which the cases will be placed.
+    :param outgoing: a nonempty list of SimVar; the first receives cases.
     :param name: the name of the start event.
     :param interarrival_time: the interarrival time with which events are generated. Can be a numeric value or a function that produces a numeric value, such as a sampling function from a random distribution.
-    :param behavior: an optional function describing how case_data is produced.
+    :param behavior: an optional function taking zero arguments or the case identifier.
+        It must return a SimToken or a list containing exactly one SimToken per
+        outgoing variable. Multiple outgoing variables require a behavior.
     """
 
     def __init__(self, model, incoming, outgoing, name, interarrival_time, behavior=None):
         super().__init__(model, incoming, outgoing, name)
 
         if len(incoming) != 0:
-            raise TypeError("Start event " + name + ": cannot have any incoming.")
-        if len(outgoing) != 1:
-            raise TypeError("Start event " + name + ": must have exactly one outgoing.")
+            raise TypeError("Start event " + name + ": cannot have any incoming variables.")
+        if len(outgoing) < 1:
+            raise TypeError("Start event " + name + ": must have at least one outgoing variable for cases.")
+        if behavior is None and len(outgoing) != 1:
+            raise TypeError("Start event " + name + ": multiple outgoing variables require a behavior.")
         if not callable(interarrival_time) and not type(interarrival_time) is int and not type(interarrival_time) is float:
             raise TypeError("Start event " + name + ": must either have a value or a function as interarrival_time.")
         interarrival_time_f = interarrival_time
@@ -467,36 +474,27 @@ class BPMNStartEvent(Prototype):
                 raise TypeError("Start event " + name + ": the behavior must be a function. (Maybe you made it a function call, exclude the brackets.)")
             if len(inspect.signature(behavior).parameters) > 1:
                 raise TypeError("Start event " + name + ": the behavior function must take either a single parameter (the identity) or none.")
-            elif len(inspect.signature(behavior).parameters) == 0:
-                result = model.add_event([invar], [invar, outgoing[0]], lambda a: [SimToken(name + str(int(a[len(name):]) + 1), delay=interarrival_time_f()), SimToken((a, behavior()[0].value))], name=name + "<start_event>")
-            elif len(inspect.signature(behavior).parameters) == 1:
-                def get_behavior_token(a):
-                    behavior_result = behavior(a)
-                    if isinstance(behavior_result, SimToken):
-                        return behavior_result
-                    if (
-                        isinstance(behavior_result, list)
-                        and len(behavior_result) == 1
-                        and isinstance(behavior_result[0], SimToken)
-                    ):
-                        return behavior_result[0]
-                    raise TypeError(
-                        "Start event " + name + ": the behavior function must return a SimToken "
-                        "or a list containing exactly one SimToken."
-                    )
+            takes_id = len(inspect.signature(behavior).parameters) == 1
 
-                result = model.add_event(
-                    [invar],
-                    [invar, outgoing[0]],
-                    lambda a: [
-                        SimToken(
-                            name + str(int(a[len(name):]) + 1),
-                            delay=interarrival_time_f(),
-                        ),
-                        get_behavior_token(a),
-                    ],
-                    name=name + "<start_event>",
-                )
+            def start_behavior(a):
+                next_arrival = SimToken(name + str(int(a[len(name):]) + 1), delay=interarrival_time_f())
+                behavior_result = behavior(a) if takes_id else behavior()
+                if isinstance(behavior_result, SimToken):
+                    behavior_result = [behavior_result]
+                if (
+                    not isinstance(behavior_result, list)
+                    or len(behavior_result) != len(outgoing)
+                    or not all(isinstance(token, SimToken) for token in behavior_result)
+                ):
+                    raise TypeError(
+                        "Start event " + name + ": the behavior function must return exactly "
+                        "one SimToken per outgoing variable."
+                    )
+                if not takes_id:
+                    behavior_result = [SimToken((a, behavior_result[0].value))] + behavior_result[1:]
+                return [next_arrival] + behavior_result
+
+            result = model.add_event([invar], [invar] + outgoing, start_behavior, name=name + "<start_event>")
             self.add_event(result)
         invar.put(name + "0")
 

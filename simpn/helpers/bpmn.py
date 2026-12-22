@@ -149,16 +149,14 @@ class HelperBPMNStart(BPMNStartEvent):
         .. behaviour:: `behaviour()`
                        `behaviour(id)`
             :id: the identity of the token
-            :returns: the token value
+            :returns: a SimToken or a list of SimToken, one per outgoing variable
 
             A function that is called to generate the next token with case
             data attached to the token if needed.   
-            If `behaviour()` then the function only generates case data but 
-            does not know the identity. The produced values are placed into a 
-            tuple (id, ret).
-            If `behaviour(id)` then function is responsible for returning a 
-            single value for the token value, the function will be given the 
-            identity. 
+            If `behaviour()` then the value of the first token is wrapped in
+            a tuple (id, value). If `behaviour(id)` then the function receives
+            the identity and produces the complete case token. Additional tokens
+            are placed unchanged on the remaining outgoing variables.
 
     ^^^
     Examples

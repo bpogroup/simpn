@@ -265,3 +265,4 @@ Version 1.11.3 ()
 ---------------------------
 
 - [Minor feature] added possibility to access state in a BPMNExclusiveSplitGateway
+- [Minor feature] added possibility to add extra output variables to BPMNStartEvent
