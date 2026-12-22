@@ -10,19 +10,24 @@ model = SimProblem()
 
 # Define queues and other 'places' in the process.
 queue = BPMNFlow(model, "queue")
+waiting_triage = BPMNFlow(model, "waiting triage")
 to_done = BPMNFlow(model, "to done")
 to_leave = BPMNFlow(model, "to leave")
 timeouts = model.add_var("timeouts")
 
 # Define resources.
-doctor = BPMNLane( model, "Doctor")
-doctor.put("D1")
+er_staff = BPMNLane( model, "ER staff")
+er_staff.put("R1")
 
-def arrival_behavior(id):
-    return [SimToken(id), SimToken(id, delay=10)]
-BPMNStartEvent(model, [], [queue, timeouts], "start", lambda: exp(1/10), behavior=arrival_behavior)
+BPMNStartEvent(model, [], [waiting_triage], "start", lambda: exp(1/10))
 
-BPMNTask(model, [queue, doctor], [to_done, doctor], "diagnose patient", lambda c, r: [SimToken((c, r), delay=exp(1/10))])
+BPMNTask(model, [waiting_triage, er_staff], [queue, er_staff, timeouts], 
+         "do triage", 
+         lambda c, r: [SimToken((c, r), delay=exp(1/9))],
+         outgoing_behavior = lambda t: [SimToken(t[0]), SimToken(t[1]), SimToken(t[0], delay=10)]
+         )
+
+BPMNTask(model, [queue, er_staff], [to_done, er_staff], "diagnose patient", lambda c, r: [SimToken((c, r), delay=exp(1/9))])
 
 BPMNIntermediateEvent(model, [queue, timeouts], [to_leave], "leave", lambda c, t: [SimToken(c)], guard=lambda c, t: c==t)
 
