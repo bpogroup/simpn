@@ -1,7 +1,5 @@
 from simpn.simulator import SimProblem, SimToken
 from random import expovariate as exp
-from random import uniform
-from simpn.reporters import EventLogReporter
 import simpn.prototypes as prototype
 from simpn.visualisation import Visualisation
 
@@ -13,7 +11,7 @@ waiting = prototype.BPMNFlow(agency, "waiting")
 done = prototype.BPMNFlow(agency, "done")
 
 # Define resources.
-employee = agency.add_var("cassier")
+employee = prototype.BPMNLane(agency, "employee")
 employee.put("r1")
 
 # Define events.
@@ -24,6 +22,5 @@ prototype.BPMNTask(agency, [waiting, employee], [done, employee], "scan", lambda
 prototype.BPMNEndEvent(agency, [done], [], "complete")
 
 # Simulate with an EventLogReporter.
-v = Visualisation(agency, "./temp/presentation_2.layout")
+v = Visualisation(agency)
 v.show()
-v.save_layout("./temp/presentation_2.layout")

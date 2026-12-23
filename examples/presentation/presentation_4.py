@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt 
 from simpn.simulator import SimProblem, SimToken
 from random import expovariate as exp
-from simpn.reporters import WarmupReporter, ProcessReporter
+from simpn.reporters import WarmupReporter
 import simpn.prototypes as prototype
 
 # Instantiate a simulation problem.
@@ -12,7 +12,7 @@ waiting = shop.add_var("waiting")
 done = shop.add_var("done")
 
 # Define resources.
-cassier = shop.add_var("cassier")
+cassier = prototype.BPMNLane(shop, "cassier")
 cassier.put("c1")
 
 # Define events.

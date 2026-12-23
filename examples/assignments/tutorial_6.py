@@ -35,7 +35,7 @@ def choose_task(c):
 
 prototype.BPMNStartEvent(agency, [], [to_choose], "arrive", lambda: exp(7)*60, behavior=arrival_type)
 
-agency.add_event([to_choose], [waiting_europe, waiting_international], choose_task)
+prototype.BPMNExclusiveSplitGateway(agency, [to_choose], [waiting_europe, waiting_international], "split", choose_task)
 
 prototype.BPMNTask(agency, [waiting_europe, employee_europe], [done_europe, employee_europe], "answer_call_europe", lambda c, r: [SimToken((c, r), delay=uniform(8, 12))])
 

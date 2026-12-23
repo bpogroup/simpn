@@ -41,7 +41,7 @@ prototype.BPMNStartEvent(agency, [], [waiting], "arrive", lambda: exp(7)*60, beh
 
 prototype.BPMNTask(agency, [waiting, employee], [to_choose, employee], "answer_call", process_different_types)
 
-agency.add_event([to_choose], [done_europe, done_international], choose_end_event)
+prototype.BPMNExclusiveSplitGateway(agency, [to_choose], [done_europe, done_international], "split", choose_end_event)
 
 prototype.BPMNEndEvent(agency, [done_europe], [], "complete_europe")
 
