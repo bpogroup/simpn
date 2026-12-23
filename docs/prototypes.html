@@ -135,7 +135,7 @@ The description is a list of tuples, where each tuple has the form (‘text’, 
 
 <dl class="py class">
 <dt class="sig sig-object py" id="simpn.prototypes.BPMNEventBasedGateway">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">simpn.prototypes.</span></span><span class="sig-name descname"><span class="pre">BPMNEventBasedGateway</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">incoming</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outgoing</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">behavior</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#simpn.prototypes.BPMNEventBasedGateway" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">simpn.prototypes.</span></span><span class="sig-name descname"><span class="pre">BPMNEventBasedGateway</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">incoming</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outgoing</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">behavior</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state_access</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#simpn.prototypes.BPMNEventBasedGateway" title="Link to this definition">¶</a></dt>
 <dd><p>An exclusive split with an event-based gateway visualisation.</p>
 <p>The arguments, validation, and behavior function are the same as for
 <a class="reference internal" href="#simpn.prototypes.BPMNExclusiveSplitGateway" title="simpn.prototypes.BPMNExclusiveSplitGateway"><code class="xref py py-class docutils literal notranslate"><span class="pre">BPMNExclusiveSplitGateway</span></code></a>. The behavior chooses the outgoing flow;
@@ -193,7 +193,7 @@ The description is a list of tuples, where each tuple has the form (‘text’, 
 
 <dl class="py class">
 <dt class="sig sig-object py" id="simpn.prototypes.BPMNExclusiveSplitGateway">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">simpn.prototypes.</span></span><span class="sig-name descname"><span class="pre">BPMNExclusiveSplitGateway</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">incoming</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outgoing</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">behavior</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#simpn.prototypes.BPMNExclusiveSplitGateway" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">simpn.prototypes.</span></span><span class="sig-name descname"><span class="pre">BPMNExclusiveSplitGateway</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">incoming</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outgoing</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">behavior</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state_access</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#simpn.prototypes.BPMNExclusiveSplitGateway" title="Link to this definition">¶</a></dt>
 <dd><p>Generates a composition of SimVar and SimEvent that represents a BPMN exclusive split gateway.
 A choice has a single incoming flow (SimVar) and multiple outgoing flows (SimVar) to choose from.
 A behavior function must be specified that determines which outgoing flow is chosen.
@@ -207,6 +207,7 @@ The behavior function must return a list of SimToken, which are put on the outgo
 <li><p><strong>outgoing</strong> – a list with at least two SimVar: a case SimVar.</p></li>
 <li><p><strong>label</strong> – the label on the gateway.</p></li>
 <li><p><strong>behavior</strong> – specifies the choice behavior of the gateway.</p></li>
+<li><p><strong>state_access</strong> – a boolean indicating whether the gateway has access to the state of the model.</p></li>
 </ul>
 </dd>
 </dl>
@@ -359,17 +360,22 @@ The description is a list of tuples, where each tuple has the form (‘text’, 
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">simpn.prototypes.</span></span><span class="sig-name descname"><span class="pre">BPMNStartEvent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">incoming</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outgoing</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interarrival_time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">behavior</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#simpn.prototypes.BPMNStartEvent" title="Link to this definition">¶</a></dt>
 <dd><p>Generates a composition of SimVar and SimEvent that represents a BPMN start event.
 Adds it to the specified model. The start event generates new cases with the specified interarrival_time.
-Cases are places on the outgoing SimVar. The cases will be a tuple (unique_number, case_data).
-Case_data will be generated according to the specified behavior, or unspecified if behavior==None.</p>
+Cases are placed on the first outgoing SimVar. Without a behavior, the case value is
+a tuple containing its identifier. A zero-argument behavior produces case data;
+its first token’s value is wrapped in a tuple with the identifier. A one-argument
+behavior receives the identifier and produces the complete case token.
+Additional tokens are placed on the remaining outgoing variables unchanged.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>model</strong> – the SimProblem to which the start event composition must be added.</p></li>
 <li><p><strong>incoming</strong> – parameter is only here for consistency, must be [].</p></li>
-<li><p><strong>outgoing</strong> – a list with a single SimVar in which the cases will be placed.</p></li>
+<li><p><strong>outgoing</strong> – a nonempty list of SimVar; the first receives cases.</p></li>
 <li><p><strong>name</strong> – the name of the start event.</p></li>
 <li><p><strong>interarrival_time</strong> – the interarrival time with which events are generated. Can be a numeric value or a function that produces a numeric value, such as a sampling function from a random distribution.</p></li>
-<li><p><strong>behavior</strong> – an optional function describing how case_data is produced.</p></li>
+<li><p><strong>behavior</strong> – an optional function taking zero arguments or the case identifier.
+It must return a SimToken or a list containing exactly one SimToken per
+outgoing variable. Multiple outgoing variables require a behavior.</p></li>
 </ul>
 </dd>
 </dl>

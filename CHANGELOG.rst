@@ -261,7 +261,7 @@ Version 1.11.2 (2026-12-16)
 - [Minor feature] added BPMNEventBasedGateway prototype
 - [Minor feature] DataStore update now accepts empty named values
 
-Version 1.11.3 ()
+Version 1.11.3 (2026-12-23)
 ---------------------------
 
 - [Minor feature] added possibility to access state in a BPMNExclusiveSplitGateway
