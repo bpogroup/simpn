@@ -1284,15 +1284,21 @@ class SimProblem:
         A simulation run executes events until this is no longer possible, or until the specified duration.
         If at any moment multiple events can happen, one is selected at random.
         At the end of the simulation run, the problem is in the state that is the result of the run.
+        Events at the specified time are included. If the next event is later, the clock
+        remains at its previous value so that the simulation can be resumed.
         If the reporter is set, its callback function is called with parameters (binding, time, event)
         each time a event happens (for a binding at a moment in simulation time).
 
-        :param duration: the duration of the simulation.
+        :param duration: the absolute time up to which the simulation runs (inclusive).
         :param reporter: a class that implements a callback function, which is called each time a event happens. reporter can also be a list of reporters, in which case the callback function of each reporter is called.
         """
         active_model = True
         while self.clock <= duration and active_model:
+            previous_clock = self.clock
             bindings = self.bindings()
+            if self.clock > duration:
+                self.clock = previous_clock
+                break
             if len(bindings) > 0:
                 timed_binding = self.binding_priority(bindings)
                 output_binding = self.fire(timed_binding)                
@@ -1365,7 +1371,7 @@ class DecProblem(SimProblem):
                 bindings.append((binding, self.clock, event))
         return bindings
 
-    def _step_with_output(self):
+    def _step_with_output(self, max_time=None):
         # Decision mode: clock must not move forward.
         if self.is_deciding:
             # After every decision, drain regular events at the current clock.
@@ -1388,7 +1394,11 @@ class DecProblem(SimProblem):
             self.is_deciding = False
 
         # Normal mode: use regular SimProblem timing semantics.
+        previous_clock = self.clock
         bindings = super().bindings()
+        if max_time is not None and self.clock > max_time:
+            self.clock = previous_clock
+            return None, None
         if len(bindings) == 0:
             return None, None
 
@@ -1411,11 +1421,12 @@ class DecProblem(SimProblem):
 
     def simulate(self, duration, reporter=None):
         """
-        Executes a simulation run for the problem for the specified duration.
+        Executes a simulation run up to the absolute, inclusive time specified by duration.
+        A later event is deferred without advancing the clock, as in SimProblem.simulate.
         """
         active_model = True
         while self.clock <= duration and active_model:
-            timed_binding, output_binding = self._step_with_output()
+            timed_binding, output_binding = self._step_with_output(max_time=duration)
             if timed_binding is not None:
                 if reporter is not None:
                     if not type(reporter) == list:

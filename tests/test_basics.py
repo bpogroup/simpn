@@ -1465,6 +1465,57 @@ class TestReporters(unittest.TestCase):
         self.assertEqual(len(output_reporter.reported), 1, "the output reporter should have been called once")
 
 
+class TestSimulationHorizon(unittest.TestCase):
+
+    def test_simulate_defers_future_events_and_resumes(self):
+        for problem_type in (SimProblem, DecProblem):
+            with self.subTest(problem_type=problem_type.__name__):
+                problem = problem_type()
+                waiting = problem.add_var("waiting")
+                for time in (0, 5, 20):
+                    waiting.put(time, time)
+                fired = []
+
+                def consume(value):
+                    fired.append((value, problem.clock))
+                    return []
+
+                problem.add_event([waiting], [], consume)
+                problem.simulate(10)
+                self.assertEqual(fired, [(0, 0), (5, 5)])
+                self.assertEqual(problem.clock, 5)
+                self.assertEqual([token.value for token in waiting.marking], [20])
+
+                waiting.put(7, 7)
+                problem.simulate(10)
+                self.assertEqual(fired, [(0, 0), (5, 5), (7, 7)])
+                self.assertEqual(problem.clock, 7)
+                problem.simulate(20)
+                self.assertEqual(fired, [(0, 0), (5, 5), (7, 7), (20, 20)])
+                self.assertEqual(problem.clock, 20)
+
+    def test_simulate_reports_only_events_within_horizon(self):
+        for problem_type in (SimProblem, DecProblem):
+            with self.subTest(problem_type=problem_type.__name__):
+                problem = problem_type()
+                waiting = problem.add_var("waiting")
+                waiting.put("future", 20)
+                problem.add_event([waiting], [], lambda _: [], name="consume")
+                reporter = Reporter()
+                output_reporter = OutputReporter()
+                with patch.object(reporter, "callback") as callback, \
+                        patch.object(output_reporter, "callback") as output_callback:
+                    problem.simulate(10, reporter=[reporter, output_reporter])
+                    callback.assert_not_called()
+                    output_callback.assert_not_called()
+                    self.assertEqual(problem.clock, 0)
+                    problem.simulate(20, reporter=[reporter, output_reporter])
+                    callback.assert_called_once()
+                    output_callback.assert_called_once()
+                    self.assertEqual(callback.call_args.args[0][1], 20)
+                    self.assertEqual(output_callback.call_args.args[1], 20)
+
+
 class TestDecisionProblem(unittest.TestCase):
 
     def test_add_decision_registers_event(self):
