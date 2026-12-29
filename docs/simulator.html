@@ -112,7 +112,7 @@ During decision mode, the clock does not advance.</p>
 <td><p>Creates a new decision event with the same signature as add_global_event, adds it to the model, and marks it as a decision event.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#simpn.simulator.DecProblem.simulate" title="simpn.simulator.DecProblem.simulate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulate</span></code></a>(duration[, reporter])</p></td>
-<td><p>Executes a simulation run for the problem for the specified duration.</p></td>
+<td><p>Executes a simulation run up to the absolute, inclusive time specified by duration.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#simpn.simulator.DecProblem.step" title="simpn.simulator.DecProblem.step"><code class="xref py py-obj docutils literal notranslate"><span class="pre">step</span></code></a>()</p></td>
 <td><p>Executes a single step of the simulation.</p></td>
@@ -136,7 +136,8 @@ adds it to the model, and marks it as a decision event.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="simpn.simulator.DecProblem.simulate">
 <span class="sig-name descname"><span class="pre">simulate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">duration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reporter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#simpn.simulator.DecProblem.simulate" title="Link to this definition">¶</a></dt>
-<dd><p>Executes a simulation run for the problem for the specified duration.</p>
+<dd><p>Executes a simulation run up to the absolute, inclusive time specified by duration.
+A later event is deferred without advancing the clock, as in SimProblem.simulate.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -668,12 +669,14 @@ Binding is a tuple ([(place, token), (place, token), …], time, event)</p>
 A simulation run executes events until this is no longer possible, or until the specified duration.
 If at any moment multiple events can happen, one is selected at random.
 At the end of the simulation run, the problem is in the state that is the result of the run.
+Events at the specified time are included. If the next event is later, the clock
+remains at its previous value so that the simulation can be resumed.
 If the reporter is set, its callback function is called with parameters (binding, time, event)
 each time a event happens (for a binding at a moment in simulation time).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>duration</strong> – the duration of the simulation.</p></li>
+<li><p><strong>duration</strong> – the absolute time up to which the simulation runs (inclusive).</p></li>
 <li><p><strong>reporter</strong> – a class that implements a callback function, which is called each time a event happens. reporter can also be a list of reporters, in which case the callback function of each reporter is called.</p></li>
 </ul>
 </dd>

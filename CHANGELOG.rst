@@ -266,3 +266,8 @@ Version 1.11.3 (2026-12-23)
 
 - [Minor feature] added possibility to access state in a BPMNExclusiveSplitGateway
 - [Minor feature] added possibility to add extra output variables to BPMNStartEvent
+
+Version 1.11.4 (2026-12-29)
+---------------------------
+
+- [Bugfix] simulation can no longer exceed maximum simulation duration

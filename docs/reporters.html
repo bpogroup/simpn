@@ -74,7 +74,7 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#simpn.reporters.SimpleReporter" title="simpn.reporters.SimpleReporter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SimpleReporter</span></code></a>()</p></td>
 <td><p>A simple reporter that just prints the occurring events to the standard output.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#simpn.reporters.TimeUnit" title="simpn.reporters.TimeUnit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TimeUnit</span></code></a>(value[, names, module, qualname, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#simpn.reporters.TimeUnit" title="simpn.reporters.TimeUnit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TimeUnit</span></code></a>(*values)</p></td>
 <td><p>An enumeration for the unit in which simulation time is measured.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#simpn.reporters.WarmupReporter" title="simpn.reporters.WarmupReporter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WarmupReporter</span></code></a>()</p></td>
@@ -454,7 +454,7 @@ It receives a timed_binding, which is a triple (binding, time, event):
 
 <dl class="py class">
 <dt class="sig sig-object py" id="simpn.reporters.TimeUnit">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">simpn.reporters.</span></span><span class="sig-name descname"><span class="pre">TimeUnit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names=&lt;not</span> <span class="pre">given&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module=None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qualname=None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type=None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start=1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">boundary=None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#simpn.reporters.TimeUnit" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">simpn.reporters.</span></span><span class="sig-name descname"><span class="pre">TimeUnit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#simpn.reporters.TimeUnit" title="Link to this definition">¶</a></dt>
 <dd><p>An enumeration for the unit in which simulation time is measured.</p>
 <p><strong>Attributes:</strong></p>
 <table class="autosummary longtable docutils align-default">
@@ -485,7 +485,8 @@ numbers, this truncates towards zero.</p>
 bytes, or bytearray instance representing an integer literal in the
 given base.  The literal can be preceded by ‘+’ or ‘-’ and be surrounded
 by whitespace.  The base defaults to 10.  Valid bases are 0 and 2-36.
-Base 0 means to interpret the base from the string as an integer literal.
+Base 0 means to interpret the base from the string as an integer
+iteral.
 &gt;&gt;&gt; int(‘0b100’, base=0)
 4
 The type of the None singleton.</p>
@@ -503,7 +504,8 @@ numbers, this truncates towards zero.</p>
 bytes, or bytearray instance representing an integer literal in the
 given base.  The literal can be preceded by ‘+’ or ‘-’ and be surrounded
 by whitespace.  The base defaults to 10.  Valid bases are 0 and 2-36.
-Base 0 means to interpret the base from the string as an integer literal.
+Base 0 means to interpret the base from the string as an integer
+iteral.
 &gt;&gt;&gt; int(‘0b100’, base=0)
 4
 The type of the None singleton.</p>
@@ -521,7 +523,8 @@ numbers, this truncates towards zero.</p>
 bytes, or bytearray instance representing an integer literal in the
 given base.  The literal can be preceded by ‘+’ or ‘-’ and be surrounded
 by whitespace.  The base defaults to 10.  Valid bases are 0 and 2-36.
-Base 0 means to interpret the base from the string as an integer literal.
+Base 0 means to interpret the base from the string as an integer
+iteral.
 &gt;&gt;&gt; int(‘0b100’, base=0)
 4
 The type of the None singleton.</p>
@@ -539,7 +542,8 @@ numbers, this truncates towards zero.</p>
 bytes, or bytearray instance representing an integer literal in the
 given base.  The literal can be preceded by ‘+’ or ‘-’ and be surrounded
 by whitespace.  The base defaults to 10.  Valid bases are 0 and 2-36.
-Base 0 means to interpret the base from the string as an integer literal.
+Base 0 means to interpret the base from the string as an integer
+iteral.
 &gt;&gt;&gt; int(‘0b100’, base=0)
 4
 The type of the None singleton.</p>
